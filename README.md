@@ -1,4 +1,4 @@
-# @leakpal/node-red-leakpal
+# @ahmedsedeek/node-red-leakpal
 
 Turn a leak-sensor event into a **phone call**. This node sends water, freeze,
 and gas/CO/smoke alerts from Node-RED to your private
@@ -10,13 +10,13 @@ alert out loud, so a 2 a.m. water leak doesn't sit unread in a notification tray
 ## Install
 
 **Palette manager (recommended):** in the Node-RED editor open
-*Menu → Manage palette → Install* and search for `@leakpal/node-red-leakpal`.
+*Menu → Manage palette → Install* and search for `@ahmedsedeek/node-red-leakpal`.
 
 **npm:**
 
 ```bash
 cd ~/.node-red
-npm install @leakpal/node-red-leakpal
+npm install @ahmedsedeek/node-red-leakpal
 ```
 
 Requires Node.js 18 or newer (the node uses the built-in `fetch`).
@@ -104,14 +104,14 @@ Sensor-alert guides (Home Assistant, YoLink, and more):
 
 For the maintainer:
 
-1. The package publishes under the npm scope `@leakpal` (Node-RED's packaging
-   guidelines require scoped names for packages first published after
-   January 2022). Create the free npm org `leakpal` — or change the scope in
-   `package.json` to your own npm username before publishing.
-2. Fill in the real GitHub repository URL in `package.json` (replace
-   `REPLACE_GITHUB_HANDLE`), push the code, then run
-   `npm publish --access public` from this directory (first time: `npm login`;
-   `--access public` is required for a scoped package).
+1. The package publishes under the maintainer's own npm scope,
+   `@ahmedsedeek` (Node-RED's packaging guidelines require scoped names for
+   packages first published after January 2022; the `leakpal` org name is not
+   available on npm). Every npm account owns its username scope automatically.
+2. Publishing is automated: the GitHub Actions workflow in
+   `.github/workflows/publish.yml` runs `npm publish --access public
+   --provenance` whenever a GitHub release is published. One-time setup: save
+   an npm Automation token as the `NPM_TOKEN` repository secret.
 3. List the node at <https://flows.nodered.org> — *Add your node* → enter the
-   npm package name `@leakpal/node-red-leakpal`. Re-publishing a new npm
+   npm package name `@ahmedsedeek/node-red-leakpal`. Re-publishing a new npm
    version later: use the "check for updates" button on the node's flows page.
