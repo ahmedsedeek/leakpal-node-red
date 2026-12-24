@@ -1,5 +1,5 @@
 {
-  "name": "@ahmedsedeek/node-red-leakpal",
+  "name": "@leakpal/node-red-leakpal",
   "version": "0.1.0",
   "description": "Turn smart-home leak sensor alerts into phone calls: send water, freeze, or gas/CO/smoke alerts from Node-RED to your LeakPal webhook so someone gets called the moment a sensor trips.",
   "keywords": [
