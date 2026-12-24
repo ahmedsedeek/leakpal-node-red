@@ -1,0 +1,53 @@
+{
+  "name": "@leakpal/node-red-leakpal",
+  "version": "0.1.0",
+  "description": "Turn smart-home leak sensor alerts into phone calls: send water, freeze, or gas/CO/smoke alerts from Node-RED to your LeakPal webhook so someone gets called the moment a sensor trips.",
+  "keywords": [
+    "node-red",
+    "leakpal",
+    "leak",
+    "leak-sensor",
+    "water-leak",
+    "water-sensor",
+    "smart-home",
+    "home-automation",
+    "alert",
+    "phone-call",
+    "webhook"
+  ],
+  "license": "MIT",
+  "author": "LeakPal (https://leakpal.com)",
+  "homepage": "https://github.com/ahmedsedeek/leakpal-node-red",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahmedsedeek/leakpal-node-red.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ahmedsedeek/leakpal-node-red/issues"
+  },
+  "main": "leakpal-alert.js",
+  "files": [
+    "leakpal-alert.js",
+    "leakpal-alert.html",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "mocha \"test/**/*_spec.js\" --timeout 10000"
+  },
+  "node-red": {
+    "version": ">=3.0.0",
+    "nodes": {
+      "leakpal-alert": "leakpal-alert.js"
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "mocha": "^10.7.3",
+    "nock": "^14.0.0",
+    "node-red": "^4.0.0",
+    "node-red-node-test-helper": "^0.3.4"
+  }
+}

@@ -1,0 +1,116 @@
+<script type="text/javascript">
+    RED.nodes.registerType('leakpal-alert', {
+        category: 'network',
+        color: '#53B1FD',
+        defaults: {
+            name: { value: "" },
+            source: { value: "" },
+            hazard: {
+                value: "water",
+                required: true,
+                validate: function (v) {
+                    return ["water", "freeze", "gas_co_smoke"].indexOf(v) !== -1;
+                }
+            }
+        },
+        credentials: {
+            hookUrl: { type: "password" }
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: "alert.svg",
+        paletteLabel: "leakpal alert",
+        label: function () {
+            return this.name || "leakpal " + (this.hazard || "water");
+        },
+        labelStyle: function () {
+            return this.name ? "node_label_italic" : "";
+        },
+        oneditprepare: function () {
+            $("#node-input-hazard").val(this.hazard || "water");
+
+            // Warn in the editor when the hook URL doesn't look right.
+            // "__PWRD__" is Node-RED's placeholder for an already-stored credential.
+            var checkHookUrl = function () {
+                var v = ($("#node-input-hookUrl").val() || "").trim();
+                var ok = v === "" ||
+                    v === "__PWRD__" ||
+                    /^https:\/\/mcp\.leakpal\.com\/hook\/[0-9a-f]{32}$/.test(v);
+                $("#leakpal-hook-warning").toggle(!ok);
+            };
+            $("#node-input-hookUrl").on("input change keyup paste", checkHookUrl);
+            checkHookUrl();
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="leakpal-alert">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="Name">
+    </div>
+    <div class="form-row">
+        <label for="node-input-hookUrl"><i class="fa fa-key"></i> Hook URL</label>
+        <input type="password" id="node-input-hookUrl" placeholder="https://mcp.leakpal.com/hook/&hellip;">
+    </div>
+    <div class="form-row" id="leakpal-hook-warning" style="display:none;">
+        <label>&nbsp;</label>
+        <span style="color:#ad1625;">
+            <i class="fa fa-warning"></i>
+            Expected <code>https://mcp.leakpal.com/hook/&lt;32 hex chars&gt;</code>
+            &mdash; get yours free at <a href="https://leakpal.com/connect/" target="_blank" rel="noopener">leakpal.com/connect</a>
+        </span>
+    </div>
+    <div class="form-row">
+        <label for="node-input-source"><i class="fa fa-map-marker"></i> Source</label>
+        <input type="text" id="node-input-source" placeholder="e.g. Basement leak sensor">
+    </div>
+    <div class="form-row">
+        <label for="node-input-hazard"><i class="fa fa-exclamation-triangle"></i> Hazard</label>
+        <select id="node-input-hazard" style="width:70%;">
+            <option value="water">water &mdash; water leak</option>
+            <option value="freeze">freeze &mdash; pipe-freeze risk</option>
+            <option value="gas_co_smoke">gas_co_smoke &mdash; gas / CO / smoke (evacuation-only call)</option>
+        </select>
+    </div>
+</script>
+
+<script type="text/html" data-help-name="leakpal-alert">
+    <p>Sends an alert to your private <a href="https://leakpal.com" target="_blank" rel="noopener">LeakPal</a>
+    webhook, which turns it into a phone call. Wire it after a leak-sensor event
+    (Home Assistant, Zigbee, MQTT&hellip;) so someone gets called the moment a sensor trips.</p>
+
+    <h3>Setup</h3>
+    <ol>
+        <li>Create a free profile at <a href="https://leakpal.com/connect/" target="_blank" rel="noopener">leakpal.com/connect</a> and copy your private hook URL.</li>
+        <li>Paste it into the <b>Hook URL</b> field. It is stored as a Node-RED credential, so it is never exported with your flow JSON.</li>
+    </ol>
+    <p>The node only sends to <code>https://mcp.leakpal.com/hook/&lt;token&gt;</code> URLs
+    and refuses anything else, so your secret token never goes to another host.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt class="optional">payload.source <span class="property-type">string</span></dt>
+        <dd>Where the alert came from, e.g. <code>"Basement leak sensor"</code>.
+        Overrides the node's <b>Source</b> field. Truncated to 80 characters.</dd>
+        <dt class="optional">payload.hazard <span class="property-type">string</span></dt>
+        <dd>One of <code>water</code>, <code>freeze</code>, <code>gas_co_smoke</code>.
+        Overrides the node's <b>Hazard</b> field. Any other value raises an error.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">object | string</span></dt>
+        <dd>The LeakPal server's response body. The rest of the message passes through unchanged.</dd>
+    </dl>
+
+    <h3>Details</h3>
+    <p>On success the node shows a green status dot. On failure (bad hook URL,
+    invalid hazard, network error, or a non-2xx response) it shows a red status
+    dot and raises an error that <b>catch</b> nodes can handle.</p>
+    <p>The LeakPal server merges repeat alerts within 15 minutes, so you can
+    send every sensor event without client-side debouncing.</p>
+    <p><code>gas_co_smoke</code> gets an evacuation-only call: it tells everyone
+    to leave and call 911 from outside. LeakPal does not call 911 for you and is
+    not a replacement for working smoke and CO alarms.</p>
+</script>
